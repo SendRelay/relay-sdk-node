@@ -11,6 +11,9 @@ import type { WebhookSignatureVerification } from '../types';
 
 const NON_RETRYABLE_ERROR_CODES = new Set(['TEST_QUOTA_EXCEEDED', 'TEST_CONCURRENCY_EXCEEDED']);
 
+/** A fetch-compatible function, such as a Cloudflare service binding's `fetch`. */
+export type FetchLike = (url: string, init: RequestInit) => Promise<Response>;
+
 /**
  * HTTP client configuration options
  */
@@ -45,6 +48,8 @@ export interface HttpClientOptions {
   };
   /** Custom headers to include in all requests */
   headers: Record<string, string>;
+  /** The fetch to send requests with. Defaults to the global fetch. */
+  fetch?: FetchLike;
   /** Logger implementation */
   logger?: {
     debug?: (message: string, meta?: any) => void;
@@ -133,7 +138,7 @@ export class HttpClient {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), this.options.timeout);
 
-        const response = await fetch(url, {
+        const response = await (this.options.fetch ?? fetch)(url, {
           method,
           headers,
           body: data ? JSON.stringify(data) : undefined,

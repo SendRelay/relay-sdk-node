@@ -26,6 +26,7 @@ type Fixture = {
     approvalId?: string;
     stageIndex?: number;
     fileUrl?: string;
+    topupId?: string;
     body?: any;
     query?: any;
     idempotencyKey?: string;
@@ -80,6 +81,19 @@ const bindings: Record<string, Binding> = {
   'tasks.decideApproval': (r, i) => r.tasks.decideApproval(i.taskId!, i.approvalId!, i.body),
   'tasks.skipStage': (r, i) => r.tasks.skipStage(i.taskId!, i.stageIndex!),
   'tasks.viewFile': (r, i) => r.tasks.viewFile(i.taskId!, i.fileUrl!),
+  'account.get': (r) => r.account.get(),
+  'account.updateBranding': (r, i) => r.account.updateBranding(i.body),
+  'account.createLogoUpload': (r, i) => r.account.createLogoUpload(i.body),
+  'wallet.get': (r) => r.wallet.get(),
+  'wallet.createTopup': (r, i) => r.wallet.createTopup(i.body, i.idempotencyKey ? { idempotencyKey: i.idempotencyKey } : undefined),
+  'wallet.getTopup': (r, i) => r.wallet.getTopup(i.topupId!),
+  'wallet.listTransactions': (r, i) => r.wallet.listTransactions(i.query),
+  'wallet.listAllTransactions': async (r, i) => {
+    const ids: string[] = [];
+    for await (const tx of r.wallet.listAllTransactions(i.query)) ids.push(tx.id);
+    return ids;
+  },
+  'apiKey.revoke': (r) => r.apiKey.revoke(),
 };
 // Operations checked by a dedicated fixture file rather than an HTTP exchange.
 const localOperations = new Set(['webhooks.verifySignature']);

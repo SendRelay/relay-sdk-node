@@ -31,7 +31,11 @@ export type SubscribableWebhookEventType =
 	| 'payment.pending'
 	| 'payment.released'
 	| 'payment.disputed'
-	| 'payment.dispute_resolved';
+	| 'payment.dispute_resolved'
+	| 'account.branding.updated'
+	| 'account.verification.updated'
+	| 'wallet.topup.completed'
+	| 'wallet.topup.failed';
 
 /**
  * SendRelay verification probe event type.

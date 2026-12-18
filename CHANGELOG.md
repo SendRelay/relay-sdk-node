@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.17.0 — 2026-12-17
+
+- Individual accounts: people who signed up as "Just me" from a first-party app such as SendGo. `relay.account.get()` returns `kind` (`BUSINESS` or `INDIVIDUAL`; missing from older servers, read it as `BUSINESS`), `limits` (an individual's wallet cap, daily spend and daily deliveries, with today's use, in kobo; null for businesses) and `verification.individual` (where their `phone` and `identity` steps stand). `AccountKind`, `AccountLimits` and `AccountVerification` are exported.
+- `account.verification.updated` webhook event: an account's verification changed (`developerId`, `kind`, `liveEnabled`, `verification`).
+- New error codes, raised as `ApiError` like the rest: `INDIVIDUAL_ACCOUNT`, `INDIVIDUAL_TASK_TYPE_NOT_ALLOWED`, `INDIVIDUAL_WALLET_ONLY`, `DAILY_LIMIT_REACHED` and `WALLET_LIMIT_REACHED`. Business accounts never get them.
+
+## 1.16.0 — 2026-11-23
+
+- `relay.account.get()`: the key's account: whether live keys work (`liveEnabled`), its `verification` (`status`, the profile fields still `missing`, `verifyUrl`) and its tracking page `branding`. Works for a live key before the business is verified, as do the wallet methods.
+- `relay.account.updateBranding(request)` and `relay.account.createLogoUpload(request)`: edit the tracking page's name, logo, colour, contacts and store link, the same settings as the dashboard's **Tracking page**. `null` empties a field. Needs a key with `branding:write`.
+- `relay.wallet.get()`, `relay.wallet.listTransactions(request)` and `relay.wallet.listAllTransactions(request)`: the balance live tasks are paid from, and its history, filterable by `type` and `taskId`.
+- `relay.wallet.createTopup(request, { idempotencyKey })` and `relay.wallet.getTopup(topupId)`: top the wallet up through SendRelay's hosted checkout (card, bank transfer or USSD), for a connected app's key with `wallet:topup`. `getTopup` checks with the payment provider first, so it settles a paid top-up without waiting for the webhook.
+- `relay.apiKey.revoke()`: revoke the key making the call, for an app someone disconnects.
+- `fetch` option on the client: send requests through your own `fetch`, such as a Cloudflare service binding.
+- `account.branding.updated` in `WebhookEventType`: the tracking page branding changed, on the dashboard or through the API. `wallet.topup.completed` and `wallet.topup.failed`: a wallet top-up settled (`topupId`, `amount`, `balance`, `method`).
+
 ## 1.15.0 — 2026-11-16
 
 - Errands with work stages: `taskType: 'ERRAND'` takes the stage types `PURCHASE`, `PAYMENT`, `QUEUE`, `INSPECTION` and `CUSTOM` beside `PICKUP` and `DROPOFF`, with their fields on `Stage` (`WorkStageFields`: `reference`, `expectedMinutes`, `maxMinutes`, `openingHours`, shopping-list `items`, `spendLimit`, `payWith`, `payee`, `amount`, `questions`, `effort`, and `simulate` for test keys). The `Errand` builders (`Errand.queue`, `Errand.purchase`, `Errand.payment`, `Errand.inspection`, `Errand.custom`, `Errand.pickup`, `Errand.dropoff`) write the same JSON. See [errands](https://docs.sendrelay.com.ng/errands).

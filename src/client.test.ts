@@ -27,4 +27,19 @@ describe('RelayClient', () => {
 		const client = new RelayClient({ apiKey: 'sk_test_123' }) as any;
 		expect(client.http.options.baseUrl).toBe('https://api.sendrelay.com.ng');
 	});
+
+	it('sends requests through the fetch it is given, not the global one', async () => {
+		const calls: Array<{ url: string; init: RequestInit }> = [];
+		const client = new RelayClient({
+			apiKey: 'sk_test_123',
+			fetch: async (url, init) => {
+				calls.push({ url, init });
+				return new Response(JSON.stringify({ webhooks: [] }), { status: 200, headers: { 'content-type': 'application/json' } });
+			},
+		});
+		await client.webhooks.list();
+		expect(calls).toHaveLength(1);
+		expect(calls[0].url).toBe('https://api.sendrelay.com.ng/v1/sdk/webhooks');
+		expect(new Headers(calls[0].init.headers).get('x-relay-key')).toBe('sk_test_123');
+	});
 });

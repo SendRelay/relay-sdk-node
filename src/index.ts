@@ -54,6 +54,7 @@
 
 // Main client
 export { RelayClient, type RelayClientOptions } from './client';
+export type { FetchLike } from './utils/http';
 
 // Default export
 export { RelayClient as default } from './client';
@@ -203,6 +204,24 @@ export type {
 	CreateClaimUploadRequest,
 	FileClaimRequest,
 	RespondToClaimRequest,
+	// Account, wallet and API key types
+	Account,
+	AccountKind,
+	AccountLimits,
+	AccountVerification,
+	ApiKeyRevoked,
+	Branding,
+	CreateLogoUploadRequest,
+	ListWalletTransactionsRequest,
+	ListWalletTransactionsResponse,
+	LogoUpload,
+	UpdateBrandingRequest,
+	VerificationStatus,
+	Wallet,
+	WalletTransaction,
+	WalletTransactionType,
+	CreateWalletTopupRequest,
+	WalletTopup,
 } from './types';
 
 // Auth types

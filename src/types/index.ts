@@ -162,3 +162,24 @@ export type {
 	FileClaimRequest,
 	RespondToClaimRequest,
 } from './claim';
+
+// Account, wallet and API key types
+export type {
+	Account,
+	AccountKind,
+	AccountLimits,
+	AccountVerification,
+	ApiKeyRevoked,
+	Branding,
+	CreateLogoUploadRequest,
+	ListWalletTransactionsRequest,
+	ListWalletTransactionsResponse,
+	LogoUpload,
+	UpdateBrandingRequest,
+	VerificationStatus,
+	Wallet,
+	WalletTransaction,
+	WalletTransactionType,
+	CreateWalletTopupRequest,
+	WalletTopup,
+} from './account';

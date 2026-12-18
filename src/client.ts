@@ -12,7 +12,10 @@ import { Webhooks } from './resources/webhooks';
 import { Events } from './resources/events';
 import { Claims } from './resources/claims';
 import { Errands } from './resources/errands';
-import { HttpClient, type HttpClientOptions } from './utils/http';
+import { Account } from './resources/account';
+import { ApiKey } from './resources/api-key';
+import { Wallet } from './resources/wallet';
+import { HttpClient, type FetchLike, type HttpClientOptions } from './utils/http';
 
 /**
  * SendRelay SDK client configuration options
@@ -39,6 +42,13 @@ export interface RelayClientOptions {
    * Request timeout in milliseconds (default: 30000)
    */
   timeout?: number;
+
+  /**
+   * The fetch to send requests with (default: the global fetch). Pass a Cloudflare service
+   * binding's fetch to call SendRelay from another Worker without a public-internet hop:
+   * `fetch: env.SENDRELAY.fetch.bind(env.SENDRELAY)`.
+   */
+  fetch?: FetchLike;
 
   /**
    * Maximum number of retry attempts (default: 3)
@@ -173,6 +183,24 @@ export class RelayClient {
    */
   public readonly errands: Errands;
 
+  /**
+   * Account: the key's business account, verification, and its tracking page profile
+   * - get, updateBranding, createLogoUpload
+   */
+  public readonly account: Account;
+
+  /**
+   * Wallet: the balance live tasks are paid from, and its history
+   * - get, listTransactions, listAllTransactions
+   */
+  public readonly wallet: Wallet;
+
+  /**
+   * The API key itself
+   * - revoke
+   */
+  public readonly apiKey: ApiKey;
+
   constructor(options: RelayClientOptions) {
     // Validate API key
     if (!options.apiKey) {
@@ -202,6 +230,7 @@ export class RelayClient {
       },
       headers: options.headers || {},
       logger: options.logger,
+      fetch: options.fetch,
     };
 
     // Initialize HTTP client
@@ -215,6 +244,9 @@ export class RelayClient {
     this.events = new Events(this.http);
     this.claims = new Claims(this.http);
     this.errands = new Errands(this.http);
+    this.account = new Account(this.http);
+    this.wallet = new Wallet(this.http);
+    this.apiKey = new ApiKey(this.http);
   }
 
   /**
