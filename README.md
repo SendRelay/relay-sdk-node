@@ -5,6 +5,8 @@
 
 Official server SDK for SendRelay.
 
+Using a coding agent? Point it at the [integration guide](https://docs.sendrelay.com.ng/agents/integrate.md).
+
 This package is for backend/server environments only. It uses your SendRelay API key and should never run in browsers or mobile apps. For live tracking in apps, use [`@relay-sdk/sdk-browser`](https://www.npmjs.com/package/@relay-sdk/sdk-browser) or [`relay_flutter`](https://pub.dev/packages/relay_flutter) with tracking tokens minted by this SDK.
 
 📖 **Full documentation:** [docs.sendrelay.com.ng](https://docs.sendrelay.com.ng) · [Quickstart](https://docs.sendrelay.com.ng/getting-started) · [SDK reference](https://docs.sendrelay.com.ng/sdks/node-sdk)
